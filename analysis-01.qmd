@@ -1,0 +1,83 @@
+---
+title: "analysis-01"
+format: html
+---
+
+This is a data set from the Marshall Project of books that have been banned in different U.S. prisons. The data does not identify specific prisons by name or address, just the state where the book was banned. I was interested in exploring the most common titles and authors that have been banned, as well as the reason for their removal. Some other questions I hope to answer include:
+
+-   Was there a spike in bans in certain years/what does the trend look like over time?
+
+-   Who has the most banned books in Texas prisons?
+
+-   What are the most common reasons for banning a book?
+
+-   Anything stand out as odd/unexpected?
+
+```{r}
+library(tidyverse)
+library(janitor)
+library(lubridate)
+```
+
+#### Importing cleaned data 
+
+```{r}
+banned_tx_clean <- read_rds("data-processed/banned_tx_clean.rds")
+
+banned_tx_clean
+```
+
+#### Answering questions above
+
+```{r}
+#Who has the most banned books in Texas prisons? 
+banned_tx_clean |> 
+  count(author) |> 
+  arrange(desc(n))
+
+#Trying to understand what None refers to 
+banned_tx_clean |> 
+  filter(author == "NONE")
+
+#Can a title be banned more than once? 
+banned_tx_clean |> 
+  count(title) |> 
+  arrange(desc(n)) 
+
+banned_tx_clean |> 
+  group_by(year, title, author) |> 
+  summarise(title = n()) |> 
+  arrange(desc(title))
+
+#Year with the most book bans 
+banned_tx_clean |> 
+  count(year) |> 
+  arrange(desc(n))
+
+#What seem the be the most common reasons? 
+banned_tx_clean |> 
+  count(reason) |> 
+  arrange(desc(n))
+  
+#Are most bans due to a single page/a few pages? 
+banned_tx_clean |> 
+  filter(grepl("ENTIRE BOOK", reason, ignore.case = TRUE)) |> 
+  count()
+
+banned_tx_clean |> 
+  filter(grepl("PG", reason, ignore.case = TRUE)) |> 
+  count()
+
+banned_tx_clean |> 
+  filter(grepl("FRONT COVER", reason, ignore.case = TRUE)) |> 
+  count()
+
+banned_tx_clean |> 
+  filter(grepl("FIGHTING", reason, ignore.case = TRUE)) |> 
+  count()
+
+banned_tx_clean |> 
+  filter(grepl("SEXUALLY EXPLICIT", reason, ignore.case = TRUE)) |> 
+  count()
+
+```

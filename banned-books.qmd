@@ -2,10 +2,12 @@
 title: "banned-books"
 ---
 
-## Quarto
-
-Quarto enables you to weave together content and executable code into a finished document. To learn more about Quarto see <https://quarto.org>.
+```{r}
+library(tidyverse)
+library(lubridate)
+library(janitor)
+```
 
 ```{r}
-1 + 1
+read_csv("banned_book_data_combined_lists.csv")
 ```

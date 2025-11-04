@@ -1,0 +1,59 @@
+---
+title: "cleaning-01"
+format: html
+---
+
+This is a data set from the Marshall Project of books that have been banned in different U.S. prisons. The data does not identify specific prisons by name or address, just the state where the book was banned. I was interested in exploring the most common titles and authors that have been banned, as well as the reason for their removal. Some other questions I hope to answer include:
+
+-   Was there a spike in bans in certain years/what does the trend look like over time?
+
+-   Who has the most banned books in Texas prisons?
+
+-   What are the most common reasons for banning a book?
+
+-   Anything stand out as odd/unexpected?
+
+```{r}
+library(tidyverse)
+library(janitor)
+library(lubridate)
+```
+
+#### Importing the raw data
+
+```{r}
+banned_books_tx <- read_csv("data-raw/banned_book_data_tx-list.csv")
+
+banned_books_tx
+```
+
+#### Cleaning the table a bit 
+
+```{r}
+# picking the columns I want to keep
+banned_tx_clean <- banned_books_tx |> 
+  select(
+    publication,
+    author,
+    date, 
+    reason,
+    year, 
+    month,
+    day,
+    state_arc
+  ) |> 
+  # changing some column names for my preference
+  rename(
+    state = state_arc, 
+    title = publication
+  )
+
+banned_tx_clean
+```
+
+I'm not going to remove rows with NAs because I want those included in my total counts, but I may filter them out later on in the analysis. It seems like some states have more complete data than others.
+
+```{r}
+banned_tx_clean |> 
+  write_rds("data-processed/banned_tx_clean.rds")
+```
